@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Quality Checker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="logo">DQ</div>
+            <div>
+                <h1>Data Quality Checker</h1>
+                <p>Система проверки корректности данных</p>
+            </div>
+        </header>
+
+        <section class="upload-card">
+            <h2>Проверка данных</h2>
+            <a class="back-button" href="/history">История проверок</a>
+            <p>Загрузите CSV или Excel-файл, чтобы проверить его качество.</p>
+
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <label for="file">Выберите файл</label>
+                <input
+                    type="file"
+                    id="file"
+                    name="file"
+                    accept=".csv,.xlsx,.xls"
+                    required
+                >
+                <button type="submit">Проверить данные</button>
+            </form>
+
+            <div class="formats">Поддерживаемые форматы: CSV, XLSX, XLS</div>
+        </section>
+
+        <footer>
+            Data Quality Checker · 2026
+        </footer>
+    </main>
+</body>
+</html>

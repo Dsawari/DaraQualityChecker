@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История проверок</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="logo">DQ</div>
+            <div>
+                <h1>История проверок</h1>
+                <p>Ранее загруженные и проверенные файлы</p>
+            </div>
+        </header>
+
+        <section class="results-card">
+            <h2>Сохранённые результаты</h2>
+
+            {% if records %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Файл</th>
+                            <th>Дата проверки</th>
+                            <th>Строки</th>
+                            <th>Ошибки</th>
+                            <th>Результат</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>{{ record.filename }}</td>
+                                <td>{{ record.created_at }}</td>
+                                <td>{{ record.total_rows }}</td>
+                                <td>{{ record.total_errors }}</td>
+                                <td>
+                                    {% if record.is_valid %}
+                                        <span class="success-text">Корректен</span>
+                                    {% else %}
+                                        <span class="danger-text">Есть ошибки</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>История проверок пока пуста.</p>
+            {% endif %}
+        </section>
+
+        <a class="back-button" href="/">Вернуться к загрузке</a>
+
+        <footer>
+            Data Quality Checker · 2026
+        </footer>
+    </main>
+</body>
+</html>

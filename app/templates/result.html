@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты проверки</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="logo">DQ</div>
+            <div>
+                <h1>Data Quality Checker</h1>
+                <p>Результаты проверки файла: {{ filename }}</p>
+            </div>
+        </header>
+
+        <section class="status-card">
+            {% if report.is_valid %}
+                <h2 class="success-text">Данные корректны</h2>
+                <p>Ошибок при проверке не обнаружено.</p>
+            {% else %}
+                <h2 class="danger-text">Обнаружены ошибки</h2>
+                <p>В загруженном файле найдены проблемы с качеством данных.</p>
+            {% endif %}
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span>Строки</span>
+                <strong>{{ report.total_rows }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Столбцы</span>
+                <strong>{{ report.total_columns }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Пропуски</span>
+                <strong>{{ report.missing_values }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Дубликаты</span>
+                <strong>{{ report.duplicates }}</strong>
+            </div>
+        </section>
+
+        <section class="results-card">
+            <h2>Обнаруженные ошибки</h2>
+
+            {% if report.errors %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Тип ошибки</th>
+                            <th>Столбец</th>
+                            <th>Количество</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for error in report.errors %}
+                            <tr>
+                                <td>{{ error.type }}</td>
+                                <td>{{ error.column or "Вся таблица" }}</td>
+                                <td>{{ error.count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="success-text">Ошибок не обнаружено.</p>
+            {% endif %}
+        </section>
+
+        <button type="button" onclick="exportReport()">
+            Скачать отчёт CSV
+        </button>
+
+        <a class="back-button" href="/">Проверить другой файл</a>
+
+        <footer>
+            Data Quality Checker · 2026
+        </footer>
+    </main>
+
+    <script>
+        const report = {{ report | tojson }};
+
+        async function exportReport() {
+            try {
+                const response = await fetch("/export", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(report)
+                });
+
+                if (!response.ok) {
+                    alert("Не удалось скачать отчёт");
+                    return;
+                }
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "quality_report.csv";
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert("Произошла ошибка при скачивании отчёта");
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
+
